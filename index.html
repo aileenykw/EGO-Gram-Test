@@ -180,11 +180,11 @@
     </div>
   </div>
 </div>
-
 <script>
-  let currentLang = 'zh', lastScores = null, radarChartInstance = null;
+  let currentLang = 'zh', lastScores = null;
   document.getElementById('testDate').valueAsDate = new Date();
 
+  // 自動按 1 至 50 題順序排列整齊
   (function sortQuestions() {
     const form = document.getElementById('quiz-form');
     const actions = form.querySelector('.actions');
@@ -193,7 +193,6 @@
       if (row) form.insertBefore(row, actions);
     }
   })();
-
 
   function switchLang(lang) {
     currentLang = lang;
@@ -207,10 +206,15 @@
     let cp = 0, np = 0, a = 0, fc = 0, ac = 0, firstUnanswered = null;
     for (let i = 1; i <= 50; i++) {
       const sel = document.querySelector('input[name="q' + i + '"]:checked');
-      if (!sel) { if (!firstUnanswered) firstUnanswered = i; }
-      else {
+      if (!sel) {
+        if (!firstUnanswered) firstUnanswered = i;
+      } else {
         const v = parseInt(sel.value, 10), m = i % 5;
-        if (m === 1) cp += v; else if (m === 2) np += v; else if (m === 3) a += v; else if (m === 4) fc += v; else ac += v;
+        if (m === 1) cp += v;
+        else if (m === 2) np += v;
+        else if (m === 3) a += v;
+        else if (m === 4) fc += v;
+        else ac += v;
       }
     }
     if (firstUnanswered) {
@@ -222,10 +226,62 @@
     renderReport(lastScores, true);
   }
 
+  // 原生 SVG 雷達圖生成器（零外部依賴，保證 100% 顯示與列印清晰）
+  function drawSvgRadar(scores, labels) {
+    const vals = Array.of(scores.cp, scores.np, scores.a, scores.fc, scores.ac);
+    const cx = 190, cy = 175, maxR = 115;
+    const angles = Array.of(-90, -18, 54, 126, 198).map(function(deg) { return deg * Math.PI / 180; });
+
+    function getPt(val, idx) {
+      const r = (val / 20) * maxR;
+      return (cx + r * Math.cos(angles.at(idx))).toFixed(1) + ',' + (cy + r * Math.sin(angles.at(idx))).toFixed(1);
+    }
+
+    let gridPolys = '';
+    Array.of(5, 10, 15, 20).forEach(function(level) {
+      const pts = Array.of(0, 1, 2, 3, 4).map(function(i) { return getPt(level, i); }).join(' ');
+      gridPolys += '<polygon points="' + pts + '" fill="none" stroke="#cbd5e1" stroke-width="1"/>';
+      gridPolys += '<text x="' + (cx + 4) + '" y="' + (cy - (level / 20) * maxR + 4) + '" font-size="10" fill="#64748b">' + level + '</text>';
+    });
+
+    let axisLines = '';
+    let labelTexts = '';
+    const labelOffsets = Array.of(
+      { dx: 0, dy: -14, anchor: 'middle' },
+      { dx: 12, dy: 4, anchor: 'start' },
+      { dx: 10, dy: 16, anchor: 'start' },
+      { dx: -10, dy: 16, anchor: 'end' },
+      { dx: -12, dy: 4, anchor: 'end' }
+    );
+
+    for (let i = 0; i < 5; i++) {
+      const endPt = getPt(20, i).split(',');
+      axisLines += '<line x1="' + cx + '" y1="' + cy + '" x2="' + endPt.at(0) + '" y2="' + endPt.at(1) + '" stroke="#cbd5e1" stroke-width="1"/>';
+      const lx = parseFloat(endPt.at(0)) + labelOffsets.at(i).dx;
+      const ly = parseFloat(endPt.at(1)) + labelOffsets.at(i).dy;
+      labelTexts += '<text x="' + lx + '" y="' + ly + '" text-anchor="' + labelOffsets.at(i).anchor + '" font-size="12" font-weight="bold" fill="#1e293b">' + labels.at(i) + ' (' + vals.at(i) + ')</text>';
+    }
+
+    const dataPts = Array.of(0, 1, 2, 3, 4).map(function(i) { return getPt(vals.at(i), i); }).join(' ');
+    let dots = '';
+    for (let i = 0; i < 5; i++) {
+      const p = getPt(vals.at(i), i).split(',');
+      dots += '<circle cx="' + p.at(0) + '" cy="' + p.at(1) + '" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>';
+    }
+
+    return '<svg viewBox="0 0 380 350" style="width:100%;max-width:380px;height:auto;display:block;margin:0 auto;">' +
+      gridPolys + axisLines +
+      '<polygon points="' + dataPts + '" fill="rgba(37,99,235,0.22)" stroke="#2563eb" stroke-width="2.5"/>' +
+      dots + labelTexts +
+      '</svg>';
+  }
+
   function renderReport(scores, shouldScroll) {
     const name = document.getElementById('userName').value.trim() || (currentLang === 'zh' ? '受測者' : 'Participant');
     const date = document.getElementById('testDate').value || new Date().toISOString().slice(0, 10);
-    document.getElementById('report-meta').innerText = currentLang === 'zh' ? '受測者：' + name + ' ｜ 測驗日期：' + date : 'Participant: ' + name + ' | Date: ' + date;
+    document.getElementById('report-meta').innerText = currentLang === 'zh'
+      ? '受測者：' + name + ' ｜ 測驗日期：' + date
+      : 'Participant: ' + name + ' | Date: ' + date;
 
     const cats = Array.of(
       { code: 'CP', name: currentLang === 'zh' ? '批判型父母' : 'Critical Parent', score: scores.cp, desc: currentLang === 'zh' ? '原則性、責任感、批判與要求標準' : 'Principled, responsible, critical, high standards' },
@@ -236,7 +292,9 @@
     );
 
     document.getElementById('score-table-body').innerHTML = cats.map(function(c) {
-      return '<tr><td><strong>' + c.code + '</strong><br><span style="font-size:0.8rem;color:#64748b;">' + c.name + '</span></td><td style="font-size:1.25rem;font-weight:bold;color:var(--primary);">' + c.score + '</td><td class="desc">' + c.desc + '</td></tr>';
+      return '<tr><td><strong>' + c.code + '</strong><br><span style="font-size:0.8rem;color:#64748b;">' + c.name + '</span></td>' +
+             '<td style="font-size:1.25rem;font-weight:bold;color:var(--primary);">' + c.score + '</td>' +
+             '<td class="desc">' + c.desc + '</td></tr>';
     }).join('');
 
     const sorted = cats.slice().sort(function(x, y) { return y.score - x.score; });
@@ -245,21 +303,14 @@
       ? '<h3 style="margin-top:0;">💡 自我狀態重點解讀</h3><p><strong>主導特質（最高分）：' + hi.code + ' ' + hi.name + '（' + hi.score + ' 分）</strong><br>你在日常互動與決策中，最常展現出「' + hi.desc + '」的一面。</p><p style="margin-bottom:0;"><strong>較低能量（最低分）：' + lo.code + ' ' + lo.name + '（' + lo.score + ' 分）</strong><br>你在「' + lo.desc + '」方面的表現相對內斂，適時運用此項特質能讓溝通更平衡。</p>'
       : '<h3 style="margin-top:0;">💡 Key Ego State Insights</h3><p><strong>Dominant State (Highest): ' + hi.code + ' - ' + hi.name + ' (' + hi.score + ' pts)</strong><br>You most naturally express traits such as: <em>' + hi.desc + '</em>.</p><p style="margin-bottom:0;"><strong>Lower Energy State (Lowest): ' + lo.code + ' - ' + lo.name + ' (' + lo.score + ' pts)</strong><br>You express fewer traits related to: <em>' + lo.desc + '</em>.</p>';
 
-    const resSec = document.getElementById('result-section');
-    resSec.style.display = 'block';
     const labels = currentLang === 'zh'
       ? Array.of('CP 批判型父母', 'NP 撫育型父母', 'A 成人自我', 'FC 自由型兒童', 'AC 順應型兒童')
-      : Array.of('CP (Critical Parent)', 'NP (Nurturing Parent)', 'A (Adult)', 'FC (Free Child)', 'AC (Adapted Child)');
+      : Array.of('CP', 'NP', 'A', 'FC', 'AC');
 
-    if (radarChartInstance) radarChartInstance.destroy();
-    radarChartInstance = new Chart(document.getElementById('radarChart').getContext('2d'), {
-      type: 'radar',
-      data: {
-        labels: labels,
-        datasets: Array.of({ label: name, data: Array.of(scores.cp, scores.np, scores.a, scores.fc, scores.ac), backgroundColor: 'rgba(37,99,235,0.2)', borderColor: 'rgba(37,99,235,1)', pointBackgroundColor: 'rgba(37,99,235,1)', borderWidth: 2 })
-      },
-      options: { responsive: true, scales: { r: { min: 0, max: 20, ticks: { stepSize: 5, backdropColor: 'transparent' }, pointLabels: { font: { size: 12, weight: 'bold' } } } }, plugins: { legend: { display: false } } }
-    });
+    document.querySelector('.chart-box').innerHTML = drawSvgRadar(scores, labels);
+
+    const resSec = document.getElementById('result-section');
+    resSec.style.display = 'block';
     if (shouldScroll) resSec.scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -279,3 +330,4 @@
 </script>
 </body>
 </html>
+
