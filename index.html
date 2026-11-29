@@ -273,19 +273,12 @@
       { code: 'FC', name: currentLang === 'zh' ? '自由型小孩' : 'Free Child', score: scores.fc, desc: currentLang === 'zh' ? '好奇心、創造力、直率與情緒表達' : 'Curious, creative, spontaneous, expressive' },
       { code: 'AC', name: currentLang === 'zh' ? '適應型小孩' : 'Adapted Child', score: scores.ac, desc: currentLang === 'zh' ? '配合度、謹慎、在意他人眼光與壓抑' : 'Cooperative, cautious, considerate of norms, restrained' }
     );
-
-    const totalScore = scores.cp + scores.np + scores.a + scores.fc + scores.ac;
-    const totalLabel = currentLang === 'zh' ? '總分 (滿分100)' : 'Total Score (Max 100)';
-    const totalDesc = currentLang === 'zh' ? '五項自我狀態能量總和' : 'Combined energy across all 5 Ego States';
-
+    
     document.getElementById('score-table-body').innerHTML = cats.map(function(c) {
       return '<tr><td><strong>' + c.code + '</strong><br><span style="font-size:0.8rem;color:#64748b;">' + c.name + '</span></td>' +
              '<td style="font-size:1.25rem;font-weight:bold;color:var(--primary);">' + c.score + '</td>' +
              '<td class="desc">' + c.desc + '</td></tr>';
     }).join('') +
-    '<tr style="background:#f8fafc;"><td><strong>' + totalLabel + '</strong></td>' +
-    '<td style="font-size:1.3rem;font-weight:bold;color:#0f172a;">' + totalScore + '</td>' +
-    '<td class="desc">' + totalDesc + '</td></tr>';
 
             
     const sorted = cats.slice().sort(function(x, y) { return y.score - x.score; });
