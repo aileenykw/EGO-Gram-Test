@@ -26,69 +26,49 @@
       padding: 20px;
     }
 
+    /* 右上角固定跟隨捲動 (Scroll) 語言切換掣 */
+    .floating-lang {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 9999;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      padding: 6px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+    }
+    .lang-btn {
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 語言顯示控制 */
+    body.mode-zh .en-only { display: none !important; }
+    body.mode-en .zh-only { display: none !important; }
+
     .container {
       max-width: 880px;
-      margin: 0 auto;
+      margin: 36px auto 20px auto;
       background: var(--card);
       padding: 32px;
       border-radius: 14px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .brand-tag { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-    .lang-switch {
-      display: flex;
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-    .lang-btn {
-      padding: 6px 16px;
-      font-size: 0.9rem;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 500;
-    }
-    .lang-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    #welcome-screen {
-      text-align: center;
-      padding: 60px 20px;
-    }
-    #welcome-screen h1 { font-size: 1.9rem; margin-bottom: 12px; color: #0f172a; }
-    #welcome-screen p { color: var(--muted); margin-bottom: 36px; font-size: 1.05rem; }
-    .start-btns { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
-    .start-card-btn {
-      width: 220px;
-      padding: 24px 20px;
-      font-size: 1.2rem;
-      font-weight: 700;
-      border: 2px solid var(--primary);
-      border-radius: 12px;
-      background: #ffffff;
-      color: var(--primary);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .start-card-btn:hover { background: var(--primary); color: #ffffff; }
-    .start-card-btn span { display: block; font-size: 0.85rem; font-weight: 400; margin-top: 6px; }
-
-    #assessment-screen { display: none; }
 
     header {
       text-align: center;
@@ -221,400 +201,294 @@
 
     @media print {
       body { background: #fff; padding: 0; }
-      .container { box-shadow: none; padding: 0; max-width: 100%; }
-      .top-bar, #welcome-screen, #quiz-form, .actions, .legend, .no-print { display: none !important; }
-      #assessment-screen, #result-section { display: block !important; border-top: none; margin-top: 0; padding-top: 0; }
+      .container { box-shadow: none; padding: 0; max-width: 100%; margin: 0; }
+      .floating-lang, #quiz-form, .actions, .legend, .no-print { display: none !important; }
+      #result-section { display: block !important; border-top: none; margin-top: 0; padding-top: 0; }
       .chart-box { max-width: 340px; }
       .analysis-box { break-inside: avoid; }
     }
   </style>
 </head>
-<body>
+<body class="mode-zh">
 
-<div class="container">
-  <div class="top-bar no-print">
-    <div class="brand-tag">Ego Gram Assessment</div>
-    <div class="lang-switch">
-      <button type="button" class="lang-btn" id="top-btn-zh" onclick="enterAssessment('zh')">中文</button>
-      <button type="button" class="lang-btn" id="top-btn-en" onclick="enterAssessment('en')">English</button>
-    </div>
-  </div>
-
-  <div id="welcome-screen">
-    <h1>自我心理狀態檢視<br>Ego Gram Self-Assessment</h1>
-    <p>請選擇測驗語言以開始作答 / Please select your preferred language to start</p>
-    <div class="start-btns">
-      <button type="button" class="start-card-btn" onclick="enterAssessment('zh')">
-        中文版
-        <span>進入繁體中文 50 題評估</span>
-      </button>
-      <button type="button" class="start-card-btn" onclick="enterAssessment('en')">
-        English
-        <span>Start 50-Item Assessment</span>
-      </button>
-    </div>
-  </div>
-
-  <div id="assessment-screen">
-    <header>
-      <h1 id="main-title">自我心理狀態檢視 (Ego Gram Test)</h1>
-      <div class="subtitle" id="main-subtitle"></div>
-    </header>
-
-    <div class="user-info no-print">
-      <input type="text" id="userName" placeholder="輸入姓名 / Name">
-      <input type="date" id="testDate">
-    </div>
-
-    <div class="legend no-print" id="legend-box"></div>
-
-    <form id="quiz-form">
-      <div id="questions-container"></div>
-      <div class="actions">
-        <button type="button" class="main-btn" id="submit-btn" onclick="calculateResult()"></button>
-        <button type="button" class="outline" id="demo-btn" onclick="fillDemo()"></button>
-      </div>
-    </form>
-
-    <div id="result-section">
-      <div class="report-header">
-        <div>
-          <h2 style="margin:0;" id="report-title"></h2>
-          <div id="report-meta" style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;"></div>
-        </div>
-        <div class="no-print">
-          <button type="button" class="secondary" id="print-btn-top" onclick="window.print()"></button>
-        </div>
-      </div>
-
-      <div class="result-grid">
-        <div class="chart-box">
-          <canvas id="radarChart"></canvas>
-        </div>
-        <div>
-          <table>
-            <thead>
-              <tr id="table-head"></tr>
-            </thead>
-            <tbody id="score-table-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="analysis-box" id="analysis-text"></div>
-
-      <div class="actions no-print">
-        <button type="button" class="secondary" id="print-btn-bottom" onclick="window.print()"></button>
-        <button type="button" class="outline" id="reset-btn" onclick="resetQuiz()"></button>
-      </div>
-    </div>
-  </div>
+<!-- 右上角跟隨捲動切換掣 -->
+<div class="floating-lang no-print">
+  <button type="button" class="lang-btn active" id="btn-zh" onclick="switchLang('zh')">中文</button>
+  <button type="button" class="lang-btn" id="btn-en" onclick="switchLang('en')">English</button>
 </div>
 
-<!-- 載入題庫與主程式 -->
-<script src="questions.js"></script>
-<script src="app.js"></script>
+<div class="container">
+  <header>
+    <h1>
+      <span class="zh-only">自我心理狀態檢視 (Ego Gram Test)</span>
+      <span class="en-only">Ego Gram Self-Assessment Test</span>
+    </h1>
+    <div class="subtitle">
+      <span class="zh-only">請閱讀以下句子，並依第一個直覺判斷。不要去想哪個答案才對，或應該如何。</span>
+      <span class="en-only">Please indicate your answer by instinct. Do not think about which answer is "right" or "should be".</span>
+    </div>
+  </header>
 
-</body>
-</html>
-window.EGO_QUESTIONS = [
-  { zh: "我對什麼事都喜歡評論。", en: "I like to comment on everything." },
-  { zh: "我很能為別人著想。", en: "I am considerate for others." },
-  { zh: "我喜歡計畫未來。", en: "I love to plan for the future." },
-  { zh: "我和誰都能一起歡樂嬉笑。", en: "I can laugh and play with anyone." },
-  { zh: "我想說的話常常沒辦法說出口。", en: "What I want to say is often hard to say." },
-  { zh: "我經常在催促別人做事。", en: "I often urge others to do something." },
-  { zh: "我看見別人傷心便會安慰他。", en: "I comfort others when they are sad." },
-  { zh: "我能客觀的觀察別人的行為。", en: "I can observe other people's behavior objectively." },
-  { zh: "我情緒起伏很大。", en: "I'm in a lot of ups and downs." },
-  { zh: "我做事情難下決定。", en: "It’s hard for me to make decision for something." },
-  { zh: "我多數不會接受別人的意見。", en: "I'm probably not going to take advice from others." },
-  { zh: "我經常扮演照顧別人的角色。", en: "I often play the role of caring for others." },
-  { zh: "我傾向先做好計畫才行動。", en: "I'm most likely planning before I act." },
-  { zh: "我沒有耐性、容易生氣。", en: "I have no patience and get angry easily." },
-  { zh: "一旦有人反對，我就會改變自己的想法。", en: "If someone objects, I change my mind." },
-  { zh: "我會留意別人的缺點多於優點。", en: "I pay more attention to other people's shortcomings than to merit." },
-  { zh: "我待人溫和，容易原諒別人。", en: "I am gentle to others and easily forgive others." },
-  { zh: "我考慮清楚得失之後，才會付諸行動。", en: "I think about the gain and loss before I take action." },
-  { zh: "我常常想說什麼就說什麼。", en: "I always say whatever I want." },
-  { zh: "我會勉強自己忍受不愉快的事情。", en: "I’ll put up with unpleasant things even I don’t want to." },
-  { zh: "我喜歡說「應該……」。", en: "I like to say, \"Should...\"" },
-  { zh: "我喜歡照顧年紀比我小的人。", en: "I love to take care of someone younger than me." },
-  { zh: "我常根據事實來判斷事情。", en: "I often judge things by facts." },
-  { zh: "我說假話時臉不紅氣不喘。", en: "I don't blush when I tell a lie." },
-  { zh: "我常常在看人家的臉色。", en: "I always pay attention to people's facial expressions." },
-  { zh: "我喜歡管閒事。", en: "I am nosy and like to meddle in others’ business." },
-  { zh: "我喜歡為別人服務。", en: "I like to serve others." },
-  { zh: "我一有疑問就會提出。", en: "I'll bring it up when I have a question." },
-  { zh: "我常常想做什麼就做什麼，不受拘束。", en: "I often do whatever I want, free from restraint." },
-  { zh: "我總是擔心事情會有阻滯。", en: "I'm always worried that things will not work well." },
-  { zh: "我是個嚴格的班（組、隊）長或兄姐。", en: "I'm a strict leader or sibling." },
-  { zh: "我很容易原諒別人的錯誤。", en: "I can easily forgive others’ mistakes." },
-  { zh: "我喜歡把事情說清楚、講明白。", en: "I like to clarify and make things clear." },
-  { zh: "我很容易融入歡樂的情境或氣氛。", en: "It's easy for me to fit into a happy situation or atmosphere." },
-  { zh: "我常覺得自己不夠好。", en: "I always think that I’m not good enough." },
-  { zh: "我不太能原諒別人的錯誤或失敗。", en: "I probably cannot forgive others’ fault or failure." },
-  { zh: "我看到別人遭遇困難，便忍不住想要幫他。", en: "When I see that someone is in difficulty, I always want to give a helping hand." },
-  { zh: "我做事情講求效率。", en: "I always strive for efficiency." },
-  { zh: "我會開玩笑、說俏皮話。", en: "I make jokes and make fun." },
-  { zh: "我常常感到不自在，不知如何是好。", en: "I often feel uncomfortable and I don't know what to do." },
-  { zh: "我很在意是非，一定要弄清楚誰對誰錯。", en: "I care about right and wrong, be sure to find out who's right and who's wrong." },
-  { zh: "我重視人與人之間的關係。", en: "I value the relationship between people." },
-  { zh: "我很容易掌握事情的來龍去脈。", en: "It's easy for me to understand what's going on." },
-  { zh: "我好奇心很強。", en: "I have strong curiosity." },
-  { zh: "我經常對所做的事情感到後悔。", en: "I always regret this and that." },
-  { zh: "我常常讓周圍的人覺得很緊張。", en: "I always make people around me feel nervous." },
-  { zh: "我能看見別人的長處並加以稱讚。", en: "I can see other people's strengths and praise them." },
-  { zh: "我說話時常引用數字或資料。", en: "I always quote figures and reference when I speak." },
-  { zh: "我常常被人說我很任性。", en: "I've often been said to be capricious." },
-  { zh: "我顧慮很多、處事很被動。", en: "I worry a lot and I’m passive in doing things." }
-];
-const categoryKeys = ['cp', 'np', 'a', 'fc', 'ac'];
-let currentLang = 'zh';
-let lastScores = null;
-let radarChartInstance = null;
+  <div class="user-info no-print">
+    <input type="text" id="userName" placeholder="輸入姓名 / Enter Name (Optional)">
+    <input type="date" id="testDate">
+  </div>
 
-document.getElementById('testDate').valueAsDate = new Date();
+  <div class="legend no-print">
+    <span class="zh-only"><strong>作答說明：</strong> 符合你的請選「<strong>2 符合</strong>」，不確定請選「<strong>1 不確定</strong>」，不像請選「<strong>0 不像</strong>」。</span>
+    <span class="en-only"><strong>Instructions:</strong> Select <strong>「2」</strong> for “That’s me”; <strong>「1」</strong> for “Not Sure”; <strong>「0」</strong> for “Not like me”.</span>
+  </div>
 
-function enterAssessment(lang) {
-  currentLang = lang;
-
-  document.getElementById('welcome-screen').style.display = 'none';
-  document.getElementById('assessment-screen').style.display = 'block';
-
-  document.getElementById('top-btn-zh').classList.toggle('active', lang === 'zh');
-  document.getElementById('top-btn-en').classList.toggle('active', lang === 'en');
-
-  if (lang === 'zh') {
-    document.getElementById('main-title').innerText = '自我心理狀態檢視 (Ego Gram Test)';
-    document.getElementById('main-subtitle').innerText = '請閱讀以下句子，並依第一個直覺判斷。不要去想哪個答案才對，或應該如何。';
-    document.getElementById('userName').placeholder = '輸入姓名 / 暱稱（選填，將顯示於 PDF 報告）';
-    document.getElementById('legend-box').innerHTML = '<strong>作答說明：</strong> 符合你的請選「<strong>2 符合</strong>」，不確定請選「<strong>1 不確定</strong>」，不像請選「<strong>0 不像</strong>」。';
-    document.getElementById('submit-btn').innerText = '生成雷達圖與評估報告';
-    document.getElementById('demo-btn').innerText = '一鍵隨機填寫（測試用）';
-    document.getElementById('print-btn-top').innerText = '🖨️ 列印 / 儲存 PDF';
-    document.getElementById('print-btn-bottom').innerText = '🖨️ 列印 / 儲存為 PDF 報告';
-    document.getElementById('reset-btn').innerText = '重新測驗';
-  } else {
-    document.getElementById('main-title').innerText = 'Ego Gram Self-Assessment Test';
-    document.getElementById('main-subtitle').innerText = 'Please indicate your answer by instinct. Do not think about which answer is "right" or "should be".';
-    document.getElementById('userName').placeholder = 'Enter Name (Optional, shown on PDF report)';
-    document.getElementById('legend-box').innerHTML = '<strong>Instructions:</strong> Select <strong>「2」</strong> for “That’s me”; <strong>「1」</strong> for “Not Sure”; <strong>「0」</strong> for “Not like me”.';
-    document.getElementById('submit-btn').innerText = 'Generate Radar Chart & Report';
-    document.getElementById('demo-btn').innerText = 'Auto-Fill Demo';
-    document.getElementById('print-btn-top').innerText = '🖨️ Print / Save PDF';
-    document.getElementById('print-btn-bottom').innerText = '🖨️ Print / Save PDF Report';
-    document.getElementById('reset-btn').innerText = 'Reset Assessment';
-  }
-
-  renderQuestions();
-
-  if (lastScores) {
-    renderReport(lastScores, false);
-  }
-}
-
-function renderQuestions() {
-  const container = document.getElementById('questions-container');
-  const questions = window.EGO_QUESTIONS || [];
-
-  const saved = {};
-  for (let i = 1; i <= questions.length; i++) {
-    const checked = document.querySelector(`input[name="q${i}"]:checked`);
-    if (checked) saved[i] = checked.value;
-  }
-
-  const opt2 = currentLang === 'zh' ? '2 符合' : "2 That's me";
-  const opt1 = currentLang === 'zh' ? '1 不確定' : '1 Not Sure';
-  const opt0 = currentLang === 'zh' ? '0 不像' : '0 Not like me';
-
-  let htmlBuffer = '';
-  questions.forEach((item, idx) => {
-    const num = idx + 1;
-    const text = currentLang === 'zh' ? item.zh : item.en;
-    const c2 = saved[num] === '2' ? 'checked' : '';
-    const c1 = saved[num] === '1' ? 'checked' : '';
-    const c0 = saved[num] === '0' ? 'checked' : '';
-
-    htmlBuffer += `
-      <div class="question-item" id="q-row-${num}">
-        <div class="question-text"><span class="q-num">${num}.</span>${text}</div>
-        <div class="options">
-          <label><input type="radio" name="q${num}" value="2" ${c2}><span>${opt2}</span></label>
-          <label><input type="radio" name="q${num}" value="1" ${c1}><span>${opt1}</span></label>
-          <label><input type="radio" name="q${num}" value="0" ${c0}><span>${opt0}</span></label>
-        </div>
-      </div>
-    `;
-  });
-
-  container.innerHTML = htmlBuffer;
-}
-
-function calculateResult() {
-  const scores = { cp: 0, np: 0, a: 0, fc: 0, ac: 0 };
-  let firstUnanswered = null;
-
-  for (let i = 0; i < 50; i++) {
-    const num = i + 1;
-    const selected = document.querySelector(`input[name="q${num}"]:checked`);
-    if (!selected) {
-      if (!firstUnanswered) firstUnanswered = num;
-    } else {
-      const key = categoryKeys.at(i % 5);
-      scores[key] += parseInt(selected.value, 10);
+  <form id="quiz-form">
+    <!-- 第 1 至 4 題 -->
+    <div class="question-item" id="q-row-1"><div class="question-text"><span class="q-num">1.</span><span class="zh-only">我對什麼事都喜歡評論。</span><span class="en-only">I like to comment on everything.</span></div><div class="options"><label><input type="radio" name="q1" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q1" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q1" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-2"><div class="question-text"><span class="q-num">2.</span><span class="zh-only">我很能為別人著想。</span><span class="en-only">I am considerate for others.</span></div><div class="options"><label><input type="radio" name="q2" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q2" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q2" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-3"><div class="question-text"><span class="q-num">3.</span><span class="zh-only">我喜歡計畫未來。</span><span class="en-only">I love to plan for the future.</span></div><div class="options"><label><input type="radio" name="q3" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q3" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q3" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-4"><div class="question-text"><span class="q-num">4.</span><span class="zh-only">我和誰都能一起歡樂嬉笑。</span><span class="en-only">I can laugh and play with anyone.</span></div><div class="options"><label><input type="radio" name="q4" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q4" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q4" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自我心理狀態檢視 | Ego Gram Test</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
     }
-  }
 
-  if (firstUnanswered) {
-    const msg = currentLang === 'zh'
-      ? `第 ${firstUnanswered} 題尚未作答，請完成所有 50 題後再生成報告！`
-      : `Question ${firstUnanswered} is unanswered. Please complete all 50 questions first!`;
-    alert(msg);
-    document.getElementById(`q-row-${firstUnanswered}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
-
-  lastScores = scores;
-  renderReport(scores, true);
-}
-
-function renderReport(scores, shouldScroll) {
-  const defaultName = currentLang === 'zh' ? '受測者' : 'Participant';
-  const name = document.getElementById('userName').value.trim() || defaultName;
-  const date = document.getElementById('testDate').value || new Date().toISOString().slice(0, 10);
-
-  document.getElementById('report-title').innerText = currentLang === 'zh'
-    ? '自我心理狀態分析報告'
-    : 'Ego Gram Assessment Report';
-
-  document.getElementById('report-meta').innerText = currentLang === 'zh'
-    ? `受測者：${name} ｜ 測驗日期：${date}`
-    : `Participant: ${name} | Date: ${date}`;
-
-  document.getElementById('table-head').innerHTML = currentLang === 'zh'
-    ? '<th>自我狀態</th><th>得分 (滿分20)</th><th>特質傾向</th>'
-    : '<th>Ego State</th><th>Score (Max 20)</th><th>Key Traits</th>';
-
-  const categories = [
-    {
-      code: 'CP',
-      name: currentLang === 'zh' ? '批判型父母' : 'Critical Parent',
-      score: scores.cp,
-      desc: currentLang === 'zh' ? '原則性、責任感、批判與要求標準' : 'Principled, responsible, critical, high standards'
-    },
-    {
-      code: 'NP',
-      name: currentLang === 'zh' ? '撫育型父母' : 'Nurturing Parent',
-      score: scores.np,
-      desc: currentLang === 'zh' ? '關懷、體貼、包容與樂於助人' : 'Caring, empathetic, supportive, helpful'
-    },
-    {
-      code: 'A',
-      name: currentLang === 'zh' ? '成人自我' : 'Adult',
-      score: scores.a,
-      desc: currentLang === 'zh' ? '理性、客觀、邏輯分析與計畫能力' : 'Rational, objective, analytical, organized'
-    },
-    {
-      code: 'FC',
-      name: currentLang === 'zh' ? '自由型兒童' : 'Free Child',
-      score: scores.fc,
-      desc: currentLang === 'zh' ? '好奇心、創造力、直率與情緒表達' : 'Curious, creative, spontaneous, expressive'
-    },
-    {
-      code: 'AC',
-      name: currentLang === 'zh' ? '順應型兒童' : 'Adapted Child',
-      score: scores.ac,
-      desc: currentLang === 'zh' ? '配合度、謹慎、在意他人眼光與壓抑' : 'Cooperative, cautious, considerate of norms, restrained'
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
     }
-  ];
 
-  document.getElementById('score-table-body').innerHTML = categories.map(c => `
-    <tr>
-      <td><strong>${c.code}</strong><br><span style="font-size:0.8rem;color:#64748b;">${c.name}</span></td>
-      <td style="font-size:1.25rem;font-weight:bold;color:var(--primary);">${c.score}</td>
-      <td class="desc">${c.desc}</td>
-    </tr>
-  `).join('');
-
-  const sorted = [...categories].sort((x, y) => y.score - x.score);
-  const highest = sorted.at(0);
-  const lowest = sorted.at(-1);
-
-  if (currentLang === 'zh') {
-    document.getElementById('analysis-text').innerHTML = `
-      <h3 style="margin-top:0;">💡 自我狀態重點解讀</h3>
-      <p><strong>主導特質（最高分）：${highest.code} ${highest.name}（${highest.score} 分）</strong><br>
-      你在日常互動與決策中，最常展現出「${highest.desc}」的一面，這是你最自然、最習慣使用的心理能量。</p>
-      <p style="margin-bottom:0;"><strong>較低能量（最低分）：${lowest.code} ${lowest.name}（${lowest.score} 分）</strong><br>
-      你在「${lowest.desc}」方面的表現相對內斂。若能在適當時機有意識地運用此項特質，能讓溝通與自我調節更加平衡。</p>
-    `;
-  } else {
-    document.getElementById('analysis-text').innerHTML = `
-      <h3 style="margin-top:0;">💡 Key Ego State Insights</h3>
-      <p><strong>Dominant State (Highest): ${highest.code} - ${highest.name} (${highest.score} pts)</strong><br>
-      In daily interactions and decisions, you most naturally express traits such as: <em>${highest.desc}</em>.</p>
-      <p style="margin-bottom:0;"><strong>Lower Energy State (Lowest): ${lowest.code} - ${lowest.name} (${lowest.score} pts)</strong><br>
-      You tend to express fewer traits related to: <em>${lowest.desc}</em>. Consciously cultivating this state when needed can bring greater balance.</p>
-    `;
-  }
-
-  const resultSec = document.getElementById('result-section');
-  resultSec.style.display = 'block';
-
-  const chartLabels = currentLang === 'zh'
-    ? ['CP 批判型父母', 'NP 撫育型父母', 'A 成人自我', 'FC 自由型兒童', 'AC 順應型兒童']
-    : ['CP (Critical Parent)', 'NP (Nurturing Parent)', 'A (Adult)', 'FC (Free Child)', 'AC (Adapted Child)'];
-
-  const ctx = document.getElementById('radarChart').getContext('2d');
-  if (radarChartInstance) radarChartInstance.destroy();
-
-  radarChartInstance = new Chart(ctx, {
-    type: 'radar',
-    data: {
-      labels: chartLabels,
-      datasets: [{
-        label: name,
-        data: [scores.cp, scores.np, scores.a, scores.fc, scores.ac],
-        backgroundColor: 'rgba(37, 99, 235, 0.2)',
-        borderColor: 'rgba(37, 99, 235, 1)',
-        pointBackgroundColor: 'rgba(37, 99, 235, 1)',
-        pointBorderColor: '#fff',
-        pointHoverBackgroundColor: '#fff',
-        pointHoverBorderColor: 'rgba(37, 99, 235, 1)',
-        borderWidth: 2
-      }]
-    },
-    options: {
-      responsive: true,
-      scales: {
-        r: {
-          min: 0,
-          max: 20,
-          ticks: { stepSize: 5, backdropColor: 'transparent' },
-          pointLabels: { font: { size: 12, weight: 'bold' } }
-        }
-      },
-      plugins: {
-        legend: { display: false }
-      }
+    /* 右上角固定跟隨捲動 (Scroll) 語言切換掣 */
+    .floating-lang {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 9999;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      padding: 6px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
     }
-  });
+    .lang-btn {
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
 
-  if (shouldScroll) {
-    resultSec.scrollIntoView({ behavior: 'smooth' });
-  }
-}
+    /* 語言顯示控制 */
+    body.mode-zh .en-only { display: none !important; }
+    body.mode-en .zh-only { display: none !important; }
 
-function fillDemo() {
-  for (let i = 1; i <= 50; i++) {
-    const rand = Math.floor(Math.random() * 3);
-    const radio = document.querySelector(`input[name="q${i}"][value="${rand}"]`);
-    if (radio) radio.checked = true;
-  }
-}
+    .container {
+      max-width: 880px;
+      margin: 36px auto 20px auto;
+      background: var(--card);
+      padding: 32px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
 
-function resetQuiz() {
-  document.getElementById('quiz-form').reset();
-  lastScores = null;
-  document.getElementById('result-section').style.display = 'none';
+    header {
+      text-align: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: 1.75rem; color: #0f172a; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+
+    .user-info { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .user-info input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .legend {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    .question-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .question-item:hover { background-color: #f8fafc; }
+    .question-text { flex: 1; font-size: 1.02rem; }
+    .q-num { font-weight: bold; color: var(--primary); margin-right: 8px; }
+
+    .options { display: flex; gap: 8px; flex-shrink: 0; }
+    .options label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      user-select: none;
+      background: #fff;
+    }
+    .options input[type="radio"] { display: none; }
+    .options label:has(input:checked) {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: bold;
+    }
+
+    .actions {
+      margin-top: 32px;
+      text-align: center;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button.main-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button.main-btn:hover { background: var(--primary-hover); }
+    button.secondary { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.outline { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 12px 20px; border-radius: 8px; cursor: pointer; }
+
+    #result-section {
+      display: none;
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 2px solid var(--border);
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .chart-box { max-width: 400px; margin: 0 auto; width: 100%; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: center; }
+    th { background: #f1f5f9; }
+    td.desc { text-align: left; font-size: 0.88rem; }
+
+    .analysis-box {
+      margin-top: 24px;
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      .question-item { flex-direction: column; align-items: flex-start; }
+      .result-grid { grid-template-columns: 1fr; }
+      .options { width: 100%; }
+      .options label { flex: 1; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; padding: 0; max-width: 100%; margin: 0; }
+      .floating-lang, #quiz-form, .actions, .legend, .no-print { display: none !important; }
+      #result-section { display: block !important; border-top: none; margin-top: 0; padding-top: 0; }
+      .chart-box { max-width: 340px; }
+      .analysis-box { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="mode-zh">
+
+<!-- 右上角跟隨捲動切換掣 -->
+<div class="floating-lang no-print">
+  <button type="button" class="lang-btn active" id="btn-zh" onclick="switchLang('zh')">中文</button>
+  <button type="button" class="lang-btn" id="btn-en" onclick="switchLang('en')">English</button>
+</div>
+
+<div class="container">
+  <header>
+    <h1>
+      <span class="zh-only">自我心理狀態檢視 (Ego Gram Test)</span>
+      <span class="en-only">Ego Gram Self-Assessment Test</span>
+    </h1>
+    <div class="subtitle">
+      <span class="zh-only">請閱讀以下句子，並依第一個直覺判斷。不要去想哪個答案才對，或應該如何。</span>
+      <span class="en-only">Please indicate your answer by instinct. Do not think about which answer is "right" or "should be".</span>
+    </div>
+  </header>
+
+  <div class="user-info no-print">
+    <input type="text" id="userName" placeholder="輸入姓名 / Enter Name (Optional)">
+    <input type="date" id="testDate">
+  </div>
+
+  <div class="legend no-print">
+    <span class="zh-only"><strong>作答說明：</strong> 符合你的請選「<strong>2 符合</strong>」，不確定請選「<strong>1 不確定</strong>」，不像請選「<strong>0 不像</strong>」。</span>
+    <span class="en-only"><strong>Instructions:</strong> Select <strong>「2」</strong> for “That’s me”; <strong>「1」</strong> for “Not Sure”; <strong>「0」</strong> for “Not like me”.</span>
+  </div>
+
+  <form id="quiz-form">
+    <!-- 第 1 至 25 題 -->
+    <div class="question-item" id="q-row-1"><div class="question-text"><span class="q-num">1.</span><span class="zh-only">我對什麼事都喜歡評論。</span><span class="en-only">I like to comment on everything.</span></div><div class="options"><label><input type="radio" name="q1" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q1" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q1" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-2"><div class="question-text"><span class="q-num">2.</span><span class="zh-only">我很能為別人著想。</span><span class="en-only">I am considerate for others.</span></div><div class="options"><label><input type="radio" name="q2" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q2" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q2" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-3"><div class="question-text"><span class="q-num">3.</span><span class="zh-only">我喜歡計畫未來。</span><span class="en-only">I love to plan for the future.</span></div><div class="options"><label><input type="radio" name="q3" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q3" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q3" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-4"><div class="question-text"><span class="q-num">4.</span><span class="zh-only">我和誰都能一起歡樂嬉笑。</span><span class="en-only">I can laugh and play with anyone.</span></div><div class="options"><label><input type="radio" name="q4" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q4" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q4" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
