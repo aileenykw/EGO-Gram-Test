@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>自我心理狀態檢視 | Ego Gram Test</title>
- <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root { --primary: #2563eb; --bg: #f1f5f9; --card: #fff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; }
     * { box-sizing: border-box; }
@@ -184,6 +184,16 @@
 <script>
   let currentLang = 'zh', lastScores = null, radarChartInstance = null;
   document.getElementById('testDate').valueAsDate = new Date();
+
+  (function sortQuestions() {
+    const form = document.getElementById('quiz-form');
+    const actions = form.querySelector('.actions');
+    for (let i = 1; i <= 50; i++) {
+      const row = document.getElementById('q-row-' + i);
+      if (row) form.insertBefore(row, actions);
+    }
+  })();
+
 
   function switchLang(lang) {
     currentLang = lang;
