@@ -46,98 +46,256 @@
   </style>
 </head>
 <body class="mode-zh">
-
 <div class="floating-lang no-print">
   <button type="button" class="lang-btn active" id="btn-zh" onclick="switchLang('zh')">中文</button>
   <button type="button" class="lang-btn" id="btn-en" onclick="switchLang('en')">English</button>
 </div>
-
 <div class="container">
   <header>
     <h1><span class="zh-only">自我心理狀態檢視 (Ego Gram Test)</span><span class="en-only">Ego Gram Self-Assessment Test</span></h1>
     <div class="subtitle"><span class="zh-only">請閱讀以下句子，並依第一個直覺判斷。不要去想哪個答案才對，或應該如何。</span><span class="en-only">Please indicate your answer by instinct. Do not think about which answer is "right" or "should be".</span></div>
   </header>
-
   <div class="user-info no-print">
     <input type="text" id="userName" placeholder="輸入姓名 / Enter Name (Optional)">
     <input type="date" id="testDate">
   </div>
-
   <div class="legend no-print">
     <span class="zh-only"><strong>作答說明：</strong> 符合你的請選「<strong>2 符合</strong>」，不確定請選「<strong>1 不確定</strong>」，不像請選「<strong>0 不像</strong>」。</span>
     <span class="en-only"><strong>Instructions:</strong> Select <strong>「2」</strong> for “That’s me”; <strong>「1」</strong> for “Not Sure”; <strong>「0」</strong> for “Not like me”.</span>
   </div>
-
   <form id="quiz-form">
-    <div id="questions-container"></div>
+    <div class="question-item" id="q-row-1"><div class="question-text"><span class="q-num">1.</span><span class="zh-only">我對什麼事都喜歡評論。</span><span class="en-only">I like to comment on everything.</span></div><div class="options"><label><input type="radio" name="q1" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q1" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q1" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-2"><div class="question-text"><span class="q-num">2.</span><span class="zh-only">我很能為別人著想。</span><span class="en-only">I am considerate for others.</span></div><div class="options"><label><input type="radio" name="q2" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q2" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q2" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-3"><div class="question-text"><span class="q-num">3.</span><span class="zh-only">我喜歡計畫未來。</span><span class="en-only">I love to plan for the future.</span></div><div class="options"><label><input type="radio" name="q3" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q3" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q3" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-4"><div class="question-text"><span class="q-num">4.</span><span class="zh-only">我和誰都能一起歡樂嬉笑。</span><span class="en-only">I can laugh and play with anyone.</span></div><div class="options"><label><input type="radio" name="q4" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q4" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q4" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-5"><div class="question-text"><span class="q-num">5.</span><span class="zh-only">我想說的話常常沒辦法說出口。</span><span class="en-only">What I want to say is often hard to say.</span></div><div class="options"><label><input type="radio" name="q5" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q5" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q5" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-6"><div class="question-text"><span class="q-num">6.</span><span class="zh-only">我經常在催促別人做事。</span><span class="en-only">I often urge others to do something.</span></div><div class="options"><label><input type="radio" name="q6" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q6" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q6" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-7"><div class="question-text"><span class="q-num">7.</span><span class="zh-only">我看見別人傷心便會安慰他。</span><span class="en-only">I comfort others when they are sad.</span></div><div class="options"><label><input type="radio" name="q7" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q7" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q7" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-8"><div class="question-text"><span class="q-num">8.</span><span class="zh-only">我能客觀的觀察別人的行為。</span><span class="en-only">I can observe other people's behavior objectively.</span></div><div class="options"><label><input type="radio" name="q8" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q8" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q8" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-9"><div class="question-text"><span class="q-num">9.</span><span class="zh-only">我情緒起伏很大。</span><span class="en-only">I'm in a lot of ups and downs.</span></div><div class="options"><label><input type="radio" name="q9" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q9" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q9" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-10"><div class="question-text"><span class="q-num">10.</span><span class="zh-only">我做事情難下決定。</span><span class="en-only">It’s hard for me to make decision for something.</span></div><div class="options"><label><input type="radio" name="q10" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q10" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q10" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-11"><div class="question-text"><span class="q-num">11.</span><span class="zh-only">我多數不會接受別人的意見。</span><span class="en-only">I'm probably not going to take advice from others.</span></div><div class="options"><label><input type="radio" name="q11" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q11" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q11" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-12"><div class="question-text"><span class="q-num">12.</span><span class="zh-only">我經常扮演照顧別人的角色。</span><span class="en-only">I often play the role of caring for others.</span></div><div class="options"><label><input type="radio" name="q12" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q12" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q12" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-13"><div class="question-text"><span class="q-num">13.</span><span class="zh-only">我傾向先做好計畫才行動。</span><span class="en-only">I'm most likely planning before I act.</span></div><div class="options"><label><input type="radio" name="q13" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q13" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q13" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-14"><div class="question-text"><span class="q-num">14.</span><span class="zh-only">我沒有耐性、容易生氣。</span><span class="en-only">I have no patience and get angry easily.</span></div><div class="options"><label><input type="radio" name="q14" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q14" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q14" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-15"><div class="question-text"><span class="q-num">15.</span><span class="zh-only">一旦有人反對，我就會改變自己的想法。</span><span class="en-only">If someone objects, I change my mind.</span></div><div class="options"><label><input type="radio" name="q15" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q15" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q15" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-16"><div class="question-text"><span class="q-num">16.</span><span class="zh-only">我會留意別人的缺點多於優點。</span><span class="en-only">I pay more attention to other people's shortcomings than to merit.</span></div><div class="options"><label><input type="radio" name="q16" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q16" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q16" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-17"><div class="question-text"><span class="q-num">17.</span><span class="zh-only">我待人溫和，容易原諒別人。</span><span class="en-only">I am gentle to others and easily forgive others.</span></div><div class="options"><label><input type="radio" name="q17" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q17" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q17" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-18"><div class="question-text"><span class="q-num">18.</span><span class="zh-only">我考慮清楚得失之後，才會付諸行動。</span><span class="en-only">I think about the gain and loss before I take action.</span></div><div class="options"><label><input type="radio" name="q18" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q18" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q18" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-19"><div class="question-text"><span class="q-num">19.</span><span class="zh-only">我常常想說什麼就說什麼。</span><span class="en-only">I always say whatever I want.</span></div><div class="options"><label><input type="radio" name="q19" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q19" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q19" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-20"><div class="question-text"><span class="q-num">20.</span><span class="zh-only">我會勉強自己忍受不愉快的事情。</span><span class="en-only">I’ll put up with unpleasant things even I don’t want to.</span></div><div class="options"><label><input type="radio" name="q20" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q20" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q20" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-21"><div class="question-text"><span class="q-num">21.</span><span class="zh-only">我喜歡說「應該……」。</span><span class="en-only">I like to say, "Should..."</span></div><div class="options"><label><input type="radio" name="q21" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q21" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q21" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-29"><div class="question-text"><span class="q-num">29.</span><span class="zh-only">我常常想做什麼就做什麼，不受拘束。</span><span class="en-only">I often do whatever I want, free from restraint.</span></div><div class="options"><label><input type="radio" name="q29" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q29" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q29" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-30"><div class="question-text"><span class="q-num">30.</span><span class="zh-only">我總是擔心事情會有阻滯。</span><span class="en-only">I'm always worried that things will not work well.</span></div><div class="options"><label><input type="radio" name="q30" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q30" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q30" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-31"><div class="question-text"><span class="q-num">31.</span><span class="zh-only">我是個嚴格的班（組、隊）長或兄姐。</span><span class="en-only">I'm a strict leader or sibling.</span></div><div class="options"><label><input type="radio" name="q31" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q31" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q31" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-32"><div class="question-text"><span class="q-num">32.</span><span class="zh-only">我很容易原諒別人的錯誤。</span><span class="en-only">I can easily forgive others’ mistakes.</span></div><div class="options"><label><input type="radio" name="q32" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q32" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q32" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-33"><div class="question-text"><span class="q-num">33.</span><span class="zh-only">我喜歡把事情說清楚、講明白。</span><span class="en-only">I like to clarify and make things clear.</span></div><div class="options"><label><input type="radio" name="q33" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q33" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q33" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-34"><div class="question-text"><span class="q-num">34.</span><span class="zh-only">我很容易融入歡樂的情境或氣氛。</span><span class="en-only">It's easy for me to fit into a happy situation or atmosphere.</span></div><div class="options"><label><input type="radio" name="q34" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q34" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q34" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-35"><div class="question-text"><span class="q-num">35.</span><span class="zh-only">我常覺得自己不夠好。</span><span class="en-only">I always think that I’m not good enough.</span></div><div class="options"><label><input type="radio" name="q35" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q35" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q35" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-36"><div class="question-text"><span class="q-num">36.</span><span class="zh-only">我不太能原諒別人的錯誤或失敗。</span><span class="en-only">I probably cannot forgive others’ fault or failure.</span></div><div class="options"><label><input type="radio" name="q36" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q36" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q36" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-37"><div class="question-text"><span class="q-num">37.</span><span class="zh-only">我看到別人遭遇困難，便忍不住想要幫他。</span><span class="en-only">When I see that someone is in difficulty, I always want to give a helping hand.</span></div><div class="options"><label><input type="radio" name="q37" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q37" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q37" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-38"><div class="question-text"><span class="q-num">38.</span><span class="zh-only">我做事情講求效率。</span><span class="en-only">I always strive for efficiency.</span></div><div class="options"><label><input type="radio" name="q38" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q38" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q38" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-39"><div class="question-text"><span class="q-num">39.</span><span class="zh-only">我會開玩笑、說俏皮話。</span><span class="en-only">I make jokes and make fun.</span></div><div class="options"><label><input type="radio" name="q39" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q39" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q39" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-40"><div class="question-text"><span class="q-num">40.</span><span class="zh-only">我常常感到不自在，不知如何是好。</span><span class="en-only">I often feel uncomfortable and I don't know what to do.</span></div><div class="options"><label><input type="radio" name="q40" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q40" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q40" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-41"><div class="question-text"><span class="q-num">41.</span><span class="zh-only">我很在意是非，一定要弄清楚誰對誰錯。</span><span class="en-only">I care about right and wrong, be sure to find out who's right and who's wrong.</span></div><div class="options"><label><input type="radio" name="q41" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q41" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q41" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-42"><div class="question-text"><span class="q-num">42.</span><span class="zh-only">我重視人與人之間的關係。</span><span class="en-only">I value the relationship between people.</span></div><div class="options"><label><input type="radio" name="q42" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q42" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q42" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
+    <div class="question-item" id="q-row-43"><div class="question-text"><span class="q-num">43.</span><span class="zh-only">我很容易掌握事情的來龍去脈。</span><span class="en-only">It's easy for me to understand what's going on.</span></div><div class="options"><label><input type="radio" name="q43" value="2"><span class="zh-only">2 符合</span><span class="en-only">2 That's me</span></label><label><input type="radio" name="q43" value="1"><span class="zh-only">1 不確定</span><span class="en-only">1 Not Sure</span></label><label><input type="radio" name="q43" value="0"><span class="zh-only">0 不像</span><span class="en-only">0 Not like me</span></label></div></div>
     <div class="actions">
-      <button type="button" class="main-btn" onclick="calculateResult()"><span class="zh-only">生成雷達圖與評估報告</span><span class="en-only">Generate Radar Chart & Report</span></button>
-      <button type="button" class="outline" onclick="fillDemo()"><span class="zh-only">一鍵隨機填寫（測試用）</span><span class="en-only">Auto-Fill Demo</span></button>
+      <button type="button" class="main-btn" onclick="calculateResult()">
+        <span class="zh-only">生成雷達圖與評估報告</span>
+        <span class="en-only">Generate Radar Chart & Report</span>
+      </button>
+      <button type="button" class="outline" onclick="fillDemo()">
+        <span class="zh-only">一鍵隨機填寫（測試用）</span>
+        <span class="en-only">Auto-Fill Demo</span>
+      </button>
     </div>
   </form>
 
   <div id="result-section">
     <div class="report-header">
       <div>
-        <h2 style="margin:0;"><span class="zh-only">自我心理狀態分析報告</span><span class="en-only">Ego Gram Assessment Report</span></h2>
+        <h2 style="margin:0;">
+          <span class="zh-only">自我心理狀態分析報告</span>
+          <span class="en-only">Ego Gram Assessment Report</span>
+        </h2>
         <div id="report-meta" style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;"></div>
       </div>
       <div class="no-print">
-        <button type="button" class="secondary" onclick="window.print()"><span class="zh-only">🖨️ 列印 / 儲存 PDF</span><span class="en-only">🖨️ Print / Save PDF</span></button>
+        <button type="button" class="secondary" onclick="window.print()">
+          <span class="zh-only">🖨️ 列印 / 儲存 PDF</span>
+          <span class="en-only">🖨️ Print / Save PDF</span>
+        </button>
       </div>
     </div>
+
     <div class="result-grid">
       <div class="chart-box"></div>
       <div>
         <table>
-          <thead><tr><th><span class="zh-only">自我狀態</span><span class="en-only">Ego State</span></th><th><span class="zh-only">得分 (滿分20)</span><span class="en-only">Score (Max 20)</span></th><th><span class="zh-only">特質傾向</span><span class="en-only">Key Traits</span></th></tr></thead>
+          <thead>
+            <tr>
+              <th><span class="zh-only">自我狀態</span><span class="en-only">Ego State</span></th>
+              <th><span class="zh-only">得分 (滿分20)</span><span class="en-only">Score (Max 20)</span></th>
+              <th><span class="zh-only">特質傾向</span><span class="en-only">Key Traits</span></th>
+            </tr>
+          </thead>
           <tbody id="score-table-body"></tbody>
         </table>
       </div>
     </div>
+
     <div class="analysis-box" id="analysis-text"></div>
+
     <div class="actions no-print">
-      <button type="button" class="secondary" onclick="window.print()"><span class="zh-only">🖨️ 列印 / 儲存為 PDF 報告</span><span class="en-only">🖨️ Print / Save PDF Report</span></button>
-      <button type="button" class="outline" onclick="resetQuiz()"><span class="zh-only">重新測驗</span><span class="en-only">Reset Assessment</span></button>
+      <button type="button" class="secondary" onclick="window.print()">
+        <span class="zh-only">🖨️ 列印 / 儲存為 PDF 報告</span>
+        <span class="en-only">🖨️ Print / Save PDF Report</span>
+      </button>
+      <button type="button" class="outline" onclick="resetQuiz()">
+        <span class="zh-only">重新測驗</span>
+        <span class="en-only">Reset Assessment</span>
+      </button>
     </div>
   </div>
 </div>
 
-<script type="text/plain" id="raw-q">
-我對什麼事都喜歡評論。|I like to comment on everything.
-我很能為別人著想。|I am considerate for others.
-我喜歡計畫未來。|I love to plan for the future.
-我和誰都能一起歡樂嬉笑。|I can laugh and play with anyone.
-我想說的話常常沒辦法說出口。|What I want to say is often hard to say.
-我經常在催促別人做事。|I often urge others to do something.
-我看見別人傷心便會安慰他。|I comfort others when they are sad.
-我能客觀的觀察別人的行為。|I can observe other people's behavior objectively.
-我情緒起伏很大。|I'm in a lot of ups and downs.
-我做事情難下決定。|It’s hard for me to make decision for something.
-我多數不會接受別人的意見。|I'm probably not going to take advice from others.
-我經常扮演照顧別人的角色。|I often play the role of caring for others.
-我傾向先做好計畫才行動。|I'm most likely planning before I act.
-我沒有耐性、容易生氣。|I have no patience and get angry easily.
-一旦有人反對，我就會改變自己的想法。|If someone objects, I change my mind.
-我會留意別人的缺點多於優點。|I pay more attention to other people's shortcomings than to merit.
-我待人溫和，容易原諒別人。|I am gentle to others and easily forgive others.
-我考慮清楚得失之後，才會付諸行動。|I think about the gain and loss before I take action.
-我常常想說什麼就說什麼。|I always say whatever I want.
-我會勉強自己忍受不愉快的事情。|I’ll put up with unpleasant things even I don’t want to.
-我喜歡說「應該……」。|I like to say, "Should..."
-我喜歡照顧年紀比我小的人。|I love to take care of someone younger than me.
-我常根據事實來判斷事情。|I often judge things by facts.
-我說假話時臉不紅氣不喘。|I don't blush when I tell a lie.
-我常常在看人家的臉色。|I always pay attention to people's facial expressions.
-我喜歡管閒事。|I am nosy and like to meddle in others’ business.
-我喜歡為別人服務。|I like to serve others.
-我一有疑問就會提出。|I'll bring it up when I have a question.
-我常常想做什麼就做什麼，不受拘束。|I often do whatever I want, free from restraint.
-我總是擔心事情會有阻滯。|I'm always worried that things will not work well.
-我是個嚴格的班（組、隊）長或兄姐。|I'm a strict leader or sibling.
-我很容易原諒別人的錯誤。|I can easily forgive others’ mistakes.
-我喜歡把事情說清楚、講明白。|I like to clarify and make things clear.
-我很容易融入歡樂的情境或氣氛。|It's easy for me to fit into a happy situation or atmosphere.
-我常覺得自己不夠好。|I always think that I’m not good enough.
-我不太能原諒別人的錯誤或失敗。|I probably cannot forgive others’ fault or failure.
-我看到別人遭遇困難，便忍不住想要幫他。|When I see that someone is in difficulty, I always want to give a helping hand.
+<script>
+  let currentLang = 'zh', lastScores = null;
+  document.getElementById('testDate').valueAsDate = new Date();
+
+  function switchLang(lang) {
+    currentLang = lang;
+    document.body.className = 'mode-' + lang;
+    document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    if (lastScores) renderReport(lastScores, false);
+  }
+
+  function calculateResult() {
+    let cp = 0, np = 0, a = 0, fc = 0, ac = 0, firstUnanswered = null;
+    for (let i = 1; i <= 50; i++) {
+      const sel = document.querySelector('input[name="q' + i + '"]:checked');
+      if (!sel) {
+        if (!firstUnanswered) firstUnanswered = i;
+      } else {
+        const v = parseInt(sel.value, 10), m = i % 5;
+        if (m === 1) cp += v;
+        else if (m === 2) np += v;
+        else if (m === 3) a += v;
+        else if (m === 4) fc += v;
+        else ac += v;
+      }
+    }
+    if (firstUnanswered) {
+      alert(currentLang === 'zh' ? '第 ' + firstUnanswered + ' 題尚未作答，請完成所有 50 題！' : 'Question ' + firstUnanswered + ' is unanswered!');
+      document.getElementById('q-row-' + firstUnanswered).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    lastScores = { cp: cp, np: np, a: a, fc: fc, ac: ac };
+    renderReport(lastScores, true);
+  }
+
+  function drawSvgRadar(scores, labels) {
+    const vals = Array.of(scores.cp, scores.np, scores.a, scores.fc, scores.ac);
+    const cx = 190, cy = 175, maxR = 115;
+    const angles = Array.of(-90, -18, 54, 126, 198).map(function(deg) { return deg * Math.PI / 180; });
+
+    function getPt(val, idx) {
+      const r = (val / 20) * maxR;
+      return (cx + r * Math.cos(angles.at(idx))).toFixed(1) + ',' + (cy + r * Math.sin(angles.at(idx))).toFixed(1);
+    }
+
+    let gridPolys = '';
+    Array.of(5, 10, 15, 20).forEach(function(level) {
+      const pts = Array.of(0, 1, 2, 3, 4).map(function(i) { return getPt(level, i); }).join(' ');
+      gridPolys += '<polygon points="' + pts + '" fill="none" stroke="#cbd5e1" stroke-width="1"/>';
+      gridPolys += '<text x="' + (cx + 4) + '" y="' + (cy - (level / 20) * maxR + 4) + '" font-size="10" fill="#64748b">' + level + '</text>';
+    });
+
+    let axisLines = '';
+    let labelTexts = '';
+    const labelOffsets = Array.of(
+      { dx: 0, dy: -14, anchor: 'middle' },
+      { dx: 12, dy: 4, anchor: 'start' },
+      { dx: 10, dy: 16, anchor: 'start' },
+      { dx: -10, dy: 16, anchor: 'end' },
+      { dx: -12, dy: 4, anchor: 'end' }
+    );
+
+    for (let i = 0; i < 5; i++) {
+      const endPt = getPt(20, i).split(',');
+      axisLines += '<line x1="' + cx + '" y1="' + cy + '" x2="' + endPt.at(0) + '" y2="' + endPt.at(1) + '" stroke="#cbd5e1" stroke-width="1"/>';
+      const lx = parseFloat(endPt.at(0)) + labelOffsets.at(i).dx;
+      const ly = parseFloat(endPt.at(1)) + labelOffsets.at(i).dy;
+      labelTexts += '<text x="' + lx + '" y="' + ly + '" text-anchor="' + labelOffsets.at(i).anchor + '" font-size="12" font-weight="bold" fill="#1e293b">' + labels.at(i) + ' (' + vals.at(i) + ')</text>';
+    }
+
+    const dataPts = Array.of(0, 1, 2, 3, 4).map(function(i) { return getPt(vals.at(i), i); }).join(' ');
+    let dots = '';
+    for (let i = 0; i < 5; i++) {
+      const p = getPt(vals.at(i), i).split(',');
+      dots += '<circle cx="' + p.at(0) + '" cy="' + p.at(1) + '" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>';
+    }
+
+    return '<svg viewBox="0 0 380 350" style="width:100%;max-width:380px;height:auto;display:block;margin:0 auto;">' +
+      gridPolys + axisLines +
+      '<polygon points="' + dataPts + '" fill="rgba(37,99,235,0.22)" stroke="#2563eb" stroke-width="2.5"/>' +
+      dots + labelTexts +
+      '</svg>';
+  }
+
+  function renderReport(scores, shouldScroll) {
+    const name = document.getElementById('userName').value.trim() || (currentLang === 'zh' ? '受測者' : 'Participant');
+    const date = document.getElementById('testDate').value || new Date().toISOString().slice(0, 10);
+    document.getElementById('report-meta').innerText = currentLang === 'zh'
+      ? '受測者：' + name + ' ｜ 測驗日期：' + date
+      : 'Participant: ' + name + ' | Date: ' + date;
+
+    const cats = Array.of(
+      { code: 'CP', name: currentLang === 'zh' ? '批判型家長' : 'Critical Parent', score: scores.cp, desc: currentLang === 'zh' ? '原則性、責任感、批判與要求標準' : 'Principled, responsible, critical, high standards' },
+      { code: 'NP', name: currentLang === 'zh' ? '照顧型家長' : 'Nurturing Parent', score: scores.np, desc: currentLang === 'zh' ? '關懷、體貼、包容與樂於助人' : 'Caring, empathetic, supportive, helpful' },
+      { code: 'A',  name: currentLang === 'zh' ? '成人' : 'Adult', score: scores.a, desc: currentLang === 'zh' ? '理性、客觀、邏輯分析與計畫能力' : 'Rational, objective, analytical, organized' },
+      { code: 'FC', name: currentLang === 'zh' ? '自由型小孩' : 'Free Child', score: scores.fc, desc: currentLang === 'zh' ? '好奇心、創造力、直率與情緒表達' : 'Curious, creative, spontaneous, expressive' },
+      { code: 'AC', name: currentLang === 'zh' ? '適應型小孩' : 'Adapted Child', score: scores.ac, desc: currentLang === 'zh' ? '配合度、謹慎、在意他人眼光與壓抑' : 'Cooperative, cautious, considerate of norms, restrained' }
+    );
+
+    document.getElementById('score-table-body').innerHTML = cats.map(function(c) {
+      return '<tr><td><strong>' + c.code + '</strong><br><span style="font-size:0.8rem;color:#64748b;">' + c.name + '</span></td>' +
+             '<td style="font-size:1.25rem;font-weight:bold;color:var(--primary);">' + c.score + '</td>' +
+             '<td class="desc">' + c.desc + '</td></tr>';
+    }).join('');
+
+    const sorted = cats.slice().sort(function(x, y) { return y.score - x.score; });
+    const hi = sorted.at(0), lo = sorted.at(-1);
+    document.getElementById('analysis-text').innerHTML = currentLang === 'zh'
+      ? '<h3 style="margin-top:0;">💡 自我狀態重點解讀</h3><p><strong>主導特質（最高分）：' + hi.code + ' ' + hi.name + '（' + hi.score + ' 分）</strong><br>你在日常互動與決策中，最常展現出「' + hi.desc + '」的一面。</p><p style="margin-bottom:0;"><strong>較低能量（最低分）：' + lo.code + ' ' + lo.name + '（' + lo.score + ' 分）</strong><br>你在「' + lo.desc + '」方面的表現相對內斂，適時運用此項特質能讓溝通更平衡。</p>'
+      : '<h3 style="margin-top:0;">💡 Key Ego State Insights</h3><p><strong>Dominant State (Highest): ' + hi.code + ' - ' + hi.name + ' (' + hi.score + ' pts)</strong><br>You most naturally express traits such as: <em>' + hi.desc + '</em>.</p><p style="margin-bottom:0;"><strong>Lower Energy State (Lowest): ' + lo.code + ' - ' + lo.name + ' (' + lo.score + ' pts)</strong><br>You express fewer traits related to: <em>' + lo.desc + '</em>.</p>';
+
+    const labels = currentLang === 'zh'
+      ? Array.of('CP 批判型家長', 'NP 照顧型家長', 'A 成人', 'FC 自由型小孩', 'AC 適應型小孩')
+      : Array.of('CP', 'NP', 'A', 'FC', 'AC');
+
+    document.querySelector('.chart-box').innerHTML = drawSvgRadar(scores, labels);
+
+    const resSec = document.getElementById('result-section');
+    resSec.style.display = 'block';
+    if (shouldScroll) resSec.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function fillDemo() {
+    for (let i = 1; i <= 50; i++) {
+      const r = document.querySelector('input[name="q' + i + '"][value="' + Math.floor(Math.random() * 3) + '"]');
+      if (r) r.checked = true;
+    }
+  }
+
+  function resetQuiz() {
+    document.getElementById('quiz-form').reset();
+    lastScores = null;
+    document.getElementById('result-section').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
