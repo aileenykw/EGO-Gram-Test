@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自我心理狀態檢視 / Ego Gram Test</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    .lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .lang-btn {
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    header {
+      text-align: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    h1 { margin: 0 0 8px 0; font-size: 1.75rem; color: #0f172a; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+
+    .user-info {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .user-info input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .legend {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    .question-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .question-item:hover { background-color: #f1f5f9; }
+    .question-text { flex: 1; font-size: 1rem; }
+    .q-num { font-weight: bold; color: var(--primary); margin-right: 8px; }
+    .q-en { display: block; color: #475569; font-size: 0.92rem; margin-top: 2px; }
+
+    .options {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      user-select: none;
+      transition: all 0.15s;
+      background: #fff;
+      text-align: center;
+    }
+    .options input[type="radio"] { display: none; }
+    .options label:has(input:checked) {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: bold;
+    }
+
+    .actions {
+      margin-top: 32px;
+      text-align: center;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button.main-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button.main-btn:hover { background: var(--primary-hover); }
+    button.secondary { background: #475569; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.secondary:hover { background: #334155; }
+    button.outline { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 12px 20px; border-radius: 8px; cursor: pointer; }
+    button.outline:hover { background: #f1f5f9; color: var(--text); }
+
+    #result-section {
+      display: none;
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 2px solid var(--border);
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .chart-box {
+      max-width: 400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: center;
+    }
+    th { background: #f1f5f9; }
+    td.desc { text-align: left; font-size: 0.88rem; }
+
+    .analysis-box {
+      margin-top: 24px;
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .ref-note {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .question-item { flex-direction: column; align-items: flex-start; }
+      .result-grid { grid-template-columns: 1fr; }
+      .options { width: 100%; }
+      .options label { flex: 1; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; padding: 0; max-width: 100%; }
+      #quiz-form, .actions, .legend, .no-print, .lang-bar { display: none !important; }
+      #result-section { display: block !important; border-top: none; margin-top: 0; padding-top: 0; }
+      .chart-box { max-width: 340px; }
+      .analysis-box { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 語言切換按鈕 -->
+  <div class="lang-bar no-print">
+    <button type="button" class="lang-btn active" id="btn-bi" onclick="setLang('bi')">中英對照 Bilingual</button>
+    <button type="button" class="lang-btn" id="btn-zh" onclick="setLang('zh')">繁體中文</button>
+    <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
+  </div>
+
+  <header>
+    <h1 id="main-title">自我心理狀態檢視 (Ego Gram Test)</h1>
+    <div class="subtitle" id="main-subtitle">
+      請閱讀以下句子，並依第一個直覺判斷。不要去想哪個答案才對，或應該如何。<br>
+      Please indicate your answer by instinct. Do not overthink what is "right" or "should be".
+    </div>
+  </header>
+
+  <div class="user-info no-print">
+    <input type="text" id="userName" placeholder="姓名 / Name（選填 Optional）">
+    <input type="date" id="testDate">
+  </div>
+
+  <div class="legend no-print" id="legend-box">
+    <strong>作答說明 / Instructions：</strong>
+    符合你的請選 <strong>「2 符合 / That's me」</strong>、
+    不確定請選 <strong>「1 不確定 / Not Sure」</strong>、
+    不像請選 <strong>「0 不像 / Not like me」</strong>。
+  </div>
+
+  <form id="quiz-form">
+    <div id="questions-container"></div>
+    <div class="actions">
+      <button type="button" class="main-btn" id="submit-btn" onclick="calculateResult()">生成雷達圖與報告 / Generate Report</button>
+      <button type="button" class="outline" id="demo-btn" onclick="fillDemo()">隨機填寫測試 / Auto-Fill Demo</button>
+    </div>
+  </form>
+
+  <div id="result-section">
+    <div class="report-header">
+      <div>
+        <h2 style="margin:0;" id="report-title">自我心理狀態分析報告 / Ego Gram Assessment Report</h2>
+        <div id="report-meta" style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;"></div>
+      </div>
+      <div class="no-print">
+        <button type="button" class="secondary" onclick="window.print()">🖨️ 列印 / 儲存 PDF (Print / Save PDF)</button>
+      </div>
+    </div>
+
+    <div class="result-grid">
+      <div class="chart-box">
+        <canvas id="radarChart"></canvas>
+      </div>
+      <div>
+        <table>
+          <thead>
+            <tr id="table-head">
+              <th>自我狀態 / Ego State</th>
+              <th>得分 / Score (Max 20)</th>
+              <th>特質傾向 / Traits</th>
+            </tr>
+          </thead>
+          <tbody id="score-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="analysis-box" id="analysis-text"></div>
+
+    <div class="actions no-print">
+      <button type="button" class="secondary" onclick="window.print()">🖨️ 列印 / 儲存為 PDF 報告 (Print / Save PDF)</button>
+      <button type="button" class="outline" onclick="resetQuiz()">重新測驗 / Reset</button>
+    </div>
+
+    <div class="ref-note">
+      Reference: PAC_Zodiac Ego Gram Test
+    </div>
+  </div>
+</div>
+
+<script>
+  // 完全對應你上傳的 Excel 檔案中英題庫
+  const questionsData = [
+    { zh: "我對什麼事都喜歡評論。", en: "I like to comment on everything." },
+    { zh: "我很能為別人著想。", en: "I am considerate for others." },
+    { zh: "我喜歡計畫未來。", en: "I love to plan for the future." },
+    { zh: "我和誰都能一起歡樂嬉笑。", en: "I can laugh and play with anyone." },
+    { zh: "我想說的話常常沒辦法說出口。", en: "What I want to say is often hard to say." },
+    { zh: "我經常在催促別人做事。", en: "I often urge others to do something." },
+    { zh: "我看見別人傷心便會安慰他。", en: "I comfort others when they are sad." },
+    { zh: "我能客觀的觀察別人的行為。", en: "I can observe other people's behavior objectively." },
+    { zh: "我情緒起伏很大。", en: "I'm in a lot of ups and downs." },
+    { zh: "我做事情難下決定。", en: "It’s hard for me to make decision for something." },
+    { zh: "我多數不會接受別人的意見。", en: "I'm probably not going to take advice from others." },
+    { zh: "我經常扮演照顧別人的角色。", en: "I often play the role of caring for others." },
+    { zh: "我傾向先做好計畫才行動。", en: "I'm most likely planning before I act." },
+    { zh: "我沒有耐性、容易生氣。", en: "I have no patience and get angry easily." },
+    { zh: "一旦有人反對，我就會改變自己的想法。", en: "If someone objects, I change my mind." },
+    { zh: "我會留意別人的缺點多於優點。", en: "I pay more attention to other people's shortcomings than to merit." },
