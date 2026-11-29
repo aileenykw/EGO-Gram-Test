@@ -280,11 +280,26 @@
              '<td class="desc">' + c.desc + '</td></tr>';
     }).join('');
 
-    const sorted = cats.slice().sort(function(x, y) { return y.score - x.score; });
-    const hi = sorted.at(0), lo = sorted.at(-1);
-    document.getElementById('analysis-text').innerHTML = currentLang === 'zh'
-      ? '<h3 style="margin-top:0;">💡 自我狀態重點解讀</h3><p><strong>主導特質（最高分）：' + hi.code + ' ' + hi.name + '（' + hi.score + ' 分）</strong><br>你在日常互動與決策中，最常展現出「' + hi.desc + '」的一面。</p><p style="margin-bottom:0;"><strong>較低能量（最低分）：' + lo.code + ' ' + lo.name + '（' + lo.score + ' 分）</strong><br>你在「' + lo.desc + '」方面的表現相對內斂，適時運用此項特質能讓溝通更平衡。</p>'
-      : '<h3 style="margin-top:0;">💡 Key Ego State Insights</h3><p><strong>Dominant State (Highest): ' + hi.code + ' - ' + hi.name + ' (' + hi.score + ' pts)</strong><br>You most naturally express traits such as: <em>' + hi.desc + '</em>.</p><p style="margin-bottom:0;"><strong>Lower Energy State (Lowest): ' + lo.code + ' - ' + lo.name + ' (' + lo.score + ' pts)</strong><br>You express fewer traits related to: <em>' + lo.desc + '</em>.</p>';
+    const maxScore = Math.max.apply(null, cats.map(function(c) { return c.score; }));
+    const minScore = Math.min.apply(null, cats.map(function(c) { return c.score; }));
+
+    if (maxScore === minScore) {
+      document.getElementById('analysis-text').innerHTML = currentLang === 'zh'
+        ? '<h3 style="margin-top:0;">💡 自我狀態重點解讀</h3><p style="margin-bottom:0;"><strong>五項能量均衡型（五項均為 ' + maxScore + ' 分）</strong><br>你的五種自我狀態能量分布非常平均，能視乎不同情境與對象彈性切換態度與溝通模式。</p>'
+        : '<h3 style="margin-top:0;">💡 Key Ego State Insights</h3><p style="margin-bottom:0;"><strong>Balanced Ego Profile (All States at ' + maxScore + ' pts)</strong><br>Your energy is evenly distributed across all five ego states, allowing you to adapt flexibly to different situations and people.</p>';
+    } else {
+      const hiList = cats.filter(function(c) { return c.score === maxScore; });
+      const loList = cats.filter(function(c) { return c.score === minScore; });
+
+      const hiTitle = hiList.map(function(c) { return currentLang === 'zh' ? c.code + ' ' + c.name : c.code + ' - ' + c.name; }).join(currentLang === 'zh' ? '、' : ', ');
+      const hiDesc = hiList.map(function(c) { return c.desc; }).join(currentLang === 'zh' ? '；' : '; ');
+      const loTitle = loList.map(function(c) { return currentLang === 'zh' ? c.code + ' ' + c.name : c.code + ' - ' + c.name; }).join(currentLang === 'zh' ? '、' : ', ');
+      const loDesc = loList.map(function(c) { return c.desc; }).join(currentLang === 'zh' ? '；' : '; ');
+
+      document.getElementById('analysis-text').innerHTML = currentLang === 'zh'
+        ? '<h3 style="margin-top:0;">💡 自我狀態重點解讀</h3><p><strong>主導特質（最高分）：' + hiTitle + '（' + maxScore + ' 分）</strong><br>你在日常互動與決策中，最常展現出「' + hiDesc + '」的一面。</p><p style="margin-bottom:0;"><strong>較低能量（最低分）：' + loTitle + '（' + minScore + ' 分）</strong><br>你在「' + loDesc + '」方面的表現相對內斂，適時運用此項特質能讓溝通更平衡。</p>'
+        : '<h3 style="margin-top:0;">💡 Key Ego State Insights</h3><p><strong>Dominant State (Highest): ' + hiTitle + ' (' + maxScore + ' pts)</strong><br>You most naturally express traits such as: <em>' + hiDesc + '</em>.</p><p style="margin-bottom:0;"><strong>Lower Energy State (Lowest): ' + loTitle + ' (' + minScore + ' pts)</strong><br>You express fewer traits related to: <em>' + loDesc + '</em>.</p>';
+    }
 
     const labels = currentLang === 'zh'
       ? Array.of('CP 批判型家長', 'NP 照顧型家長', 'A 成人', 'FC 自由型小孩', 'AC 適應型小孩')
@@ -313,4 +328,3 @@
 </script>
 </body>
 </html>
-
